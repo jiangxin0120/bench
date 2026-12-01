@@ -169,6 +169,96 @@
   animation: shimmer 1.4s ease-in-out infinite;
 }
 
+.trim-range {
+  height: 2rem;
+  margin: 0;
+  appearance: none;
+  -webkit-appearance: none;
+  background: transparent;
+  pointer-events: none;
+}
+
+.trim-range:focus {
+  outline: none;
+}
+
+.trim-range::-webkit-slider-runnable-track {
+  height: 2rem;
+  border: 0;
+  background: transparent;
+}
+
+.trim-range::-webkit-slider-thumb {
+  width: 1.2rem;
+  height: 1.2rem;
+  margin-top: 0.4rem;
+  border: 3px solid var(--color-surface);
+  border-radius: 9999px;
+  appearance: none;
+  -webkit-appearance: none;
+  background: var(--color-accent);
+  box-shadow:
+    0 0 0 1px var(--color-line-strong),
+    0 2px 5px rgba(21, 29, 45, 0.18);
+  cursor: grab;
+  pointer-events: auto;
+}
+
+.trim-range-start::-webkit-slider-thumb {
+  border-color: var(--color-accent);
+  background: var(--color-surface);
+}
+
+.trim-range-end::-webkit-slider-thumb {
+  border-color: var(--color-surface);
+  background: var(--color-accent);
+}
+
+.trim-range:active::-webkit-slider-thumb {
+  cursor: grabbing;
+}
+
+.trim-range:focus-visible::-webkit-slider-thumb {
+  box-shadow:
+    0 0 0 2px var(--color-accent-soft),
+    0 0 0 4px var(--color-accent);
+}
+
+.trim-range::-moz-range-track {
+  height: 2rem;
+  border: 0;
+  background: transparent;
+}
+
+.trim-range::-moz-range-thumb {
+  width: 1.2rem;
+  height: 1.2rem;
+  border: 3px solid var(--color-surface);
+  border-radius: 9999px;
+  background: var(--color-accent);
+  box-shadow:
+    0 0 0 1px var(--color-line-strong),
+    0 2px 5px rgba(21, 29, 45, 0.18);
+  cursor: grab;
+  pointer-events: auto;
+}
+
+.trim-range-start::-moz-range-thumb {
+  border-color: var(--color-accent);
+  background: var(--color-surface);
+}
+
+.trim-range-end::-moz-range-thumb {
+  border-color: var(--color-surface);
+  background: var(--color-accent);
+}
+
+.trim-range:focus-visible::-moz-range-thumb {
+  box-shadow:
+    0 0 0 2px var(--color-accent-soft),
+    0 0 0 4px var(--color-accent);
+}
+
 @media (prefers-reduced-motion: reduce) {
   .animate-float,
   .animate-drift,

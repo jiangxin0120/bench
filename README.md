@@ -122,7 +122,7 @@ are still normalized.
 ## Video Converter
 
 - MP4, WebM, MOV, and M4V inputs supported by the browser, up to 200 MB
-- Trim any window up to 20 seconds
+- Trim any window up to 20 seconds with draggable start/end handles, or type exact times
 - **GIF:** widths of 240, 360, or 480px; 8/12/15 FPS; 128/192/256 colors; optional looping
 - **MP4:** original resolution and audio preserved; browser-recorded in real time
 - One file, generated and downloaded locally

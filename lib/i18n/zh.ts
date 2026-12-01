@@ -496,6 +496,9 @@ const overrides: Dictionary = {
   // Video converter
   "Video Converter": "视频转换器",
   "Video + Conversion": "视频 + 转换",
+  "Clip start": "片段开始",
+  "Clip end": "片段结束",
+  "Drag handles": "拖动两端",
   "Video + audio": "视频 + 音频",
   "Looping image": "循环动图",
   "MP4 setup": "MP4 设置",

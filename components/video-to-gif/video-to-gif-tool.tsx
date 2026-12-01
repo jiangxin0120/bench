@@ -73,6 +73,15 @@ function formatDuration(value: number) {
   return `${minutes}:${String(seconds).padStart(2, "0")}`;
 }
 
+function formatTime(value: number) {
+  if (!Number.isFinite(value) || value <= 0) return "0:00";
+  const totalTenths = Math.round(value * 10);
+  const minutes = Math.floor(totalTenths / 600);
+  const seconds = Math.floor((totalTenths % 600) / 10);
+  const tenths = totalTenths % 10;
+  return `${minutes}:${String(seconds).padStart(2, "0")}${tenths ? `.${tenths}` : ""}`;
+}
+
 function isVideo(file: File) {
   return (
     file.type.startsWith("video/") ||
@@ -784,17 +793,49 @@ export function VideoConverterTool() {
               </div>
             </div>
 
-            <div className="relative mt-4 h-2.5 overflow-hidden rounded-full bg-paper ring-1 ring-line">
+            <div className="relative mt-4 h-8 select-none">
               <div
-                className="absolute inset-y-0 rounded-full bg-accent/85"
-                style={{
-                  left: `${(start / video.duration) * 100}%`,
-                  width: `${Math.min(100, (clipLength / video.duration) * 100)}%`,
-                }}
+                aria-hidden="true"
+                className="absolute inset-x-0 top-1/2 h-2.5 -translate-y-1/2 overflow-hidden rounded-full bg-paper ring-1 ring-line"
+              >
+                <div
+                  className="absolute inset-y-0 bg-lime"
+                  style={{
+                    left: `${(start / video.duration) * 100}%`,
+                    width: `${Math.min(100, (clipLength / video.duration) * 100)}%`,
+                  }}
+                />
+              </div>
+              <input
+                type="range"
+                data-trim-handle="start"
+                aria-label="Clip start"
+                aria-valuetext={formatTime(start)}
+                min={0}
+                max={video.duration}
+                step={0.1}
+                value={start}
+                onChange={(event) => updateStart(Number(event.target.value))}
+                disabled={busy}
+                className="trim-range trim-range-start absolute inset-0 z-20 w-full disabled:cursor-not-allowed disabled:opacity-50"
+              />
+              <input
+                type="range"
+                data-trim-handle="end"
+                aria-label="Clip end"
+                aria-valuetext={formatTime(end)}
+                min={0}
+                max={video.duration}
+                step={0.1}
+                value={end}
+                onChange={(event) => updateEnd(Number(event.target.value))}
+                disabled={busy}
+                className="trim-range trim-range-end absolute inset-0 z-10 w-full disabled:cursor-not-allowed disabled:opacity-50"
               />
             </div>
             <div className="mt-2 flex justify-between font-mono text-[8px] uppercase tracking-[0.08em] text-muted">
               <span>0:00</span>
+              <span className="px-2 text-[9px] normal-case tracking-normal text-muted/80">Drag handles</span>
               <span>{formatDuration(video.duration)}</span>
             </div>
 
