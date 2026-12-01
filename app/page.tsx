@@ -47,8 +47,8 @@ export default function HomePage() {
 
               <p className="mt-6 max-w-[500px] text-[16px] leading-[1.7] text-muted sm:text-[17px]">
                 A growing collection of sharp, single-purpose tools for the files in your way.
-                Images into PDFs, Word both ways, pages rearranged, video into GIF, art found by ID
-                or image — local by default, no sign-up.
+                Images into PDFs, Word both ways, pages rearranged, video into GIF or MP4, art
+                found by ID or image — local by default, no sign-up.
               </p>
 
               <div className="mt-8 flex flex-col gap-3 sm:flex-row sm:items-center">
@@ -245,7 +245,8 @@ export default function HomePage() {
                 </h3>
                 <p className="mt-2.5 max-w-[450px] text-[13.5px] leading-relaxed text-forest/70">
                   Turn images and Word documents into PDFs, rearrange pages, resize a whole folder,
-                  clean up a paste, turn a clip into a GIF, or trace an image back to Pixiv. Local by
+                  clean up a paste, turn a clip into a GIF or MP4, or trace an image back to Pixiv.
+                  Local by
                   default, network only when you ask.
                 </p>
               </div>

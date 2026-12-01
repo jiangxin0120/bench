@@ -88,7 +88,7 @@ export function SiteFooter() {
                 href="/tools/video-to-gif"
                 className="w-fit text-ink-soft transition-colors hover:text-accent"
               >
-                Video to GIF
+                Video Converter
               </Link>
               <Link
                 href="/tools/pixiv-finder"

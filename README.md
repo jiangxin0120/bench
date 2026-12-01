@@ -14,7 +14,7 @@ distrust of upload buttons.
 | **PDF Merge** | Combine PDFs, then drag, rotate, and remove pages before export. |
 | **Batch Resize** | Fit or crop a folder of images to one frame and download a ZIP. |
 | **Text Cleanup** | Strip HTML, fix spacing, unwrap lines, and export plain text. |
-| **Video to GIF** | Trim a short clip, choose a size and frame rate, and export a looping GIF. |
+| **Video Converter** | Trim a clip, then export a looping GIF or an MP4 with the original audio. |
 | **Pixiv Finder** | Look up a Pixiv artwork by ID, or reverse-search an image with IQDB or SauceNAO. |
 
 Eight tools run entirely in the browser. Pixiv Finder is the deliberate exception: it calls Pixiv,
@@ -119,18 +119,19 @@ This is a find-and-fix pass over whitespace, punctuation, quotes, and markup. Wo
 rewritten, summarized, or spell-corrected. With every rule off, line endings and invisible characters
 are still normalized.
 
-## Video to GIF
+## Video Converter
 
 - MP4, WebM, MOV, and M4V inputs supported by the browser, up to 200 MB
-- Trim any window up to 20 seconds; the clip is capped at 240 frames
-- Output widths of 240, 360, or 480px with proportional height
-- 8, 12, or 15 FPS and a 128/192/256-color palette
-- Optional looping; audio is stripped
-- One GIF, generated and downloaded locally
+- Trim any window up to 20 seconds
+- **GIF:** widths of 240, 360, or 480px; 8/12/15 FPS; 128/192/256 colors; optional looping
+- **MP4:** original resolution and audio preserved; browser-recorded in real time
+- One file, generated and downloaded locally
 
-Frames are decoded by a hidden `<video>` element, drawn to a canvas, quantized, and assembled with
-[gifenc](https://github.com/mattdesl/gifenc). GIF is an old format: long or high-FPS clips get large
-quickly. Browser codec support varies, so a file that plays in one browser may not decode in another.
+GIF frames are decoded by a hidden `<video>` element, drawn to a canvas, quantized, and assembled with
+[gifenc](https://github.com/mattdesl/gifenc). MP4 export uses the browser's `MediaRecorder` with
+`captureStream()`; Chrome and Edge support H.264/AAC MP4 recording, while Firefox and Safari may not.
+MP4 recording happens in real time, so a 20-second clip takes about 20 seconds. The converter keeps
+the preview silent while recording but still captures the source audio track.
 
 ## Pixiv Finder
 
@@ -200,7 +201,7 @@ app/
   tools/pdf-merge/page.tsx       PDF Merge page and FAQ
   tools/batch-resize/page.tsx    Batch Resize page and FAQ
   tools/text-cleanup/page.tsx    Text Cleanup page and FAQ
-  tools/video-to-gif/page.tsx    Video to GIF page and FAQ
+  tools/video-to-gif/page.tsx    Video Converter page and FAQ
   tools/pixiv-finder/page.tsx    Pixiv Finder page and FAQ
 components/
   image-to-pdf/                  ordered image-to-PDF tool
@@ -210,7 +211,7 @@ components/
   pdf-merge/                     page workspace, reordering, and PDF assembly
   batch-resize/                  image resizing and ZIP export
   text-cleanup/                  text editor, rules, and plain-text export
-  video-to-gif/                  video trimmer, frame capture, and GIF encoder
+  video-to-gif/                  video trimmer, GIF encoder, and MediaRecorder MP4 export
   pixiv-finder/                  Pixiv ID lookup and reverse-image search UI
   dashboard/                     search, filters, and app launcher
   tools/                         shared dropzone, hero, FAQ, and download card
@@ -250,8 +251,9 @@ files or history; the third-party service may log the request.
 - PDF to Images caps oversized canvases to avoid browser crashes; the exported resolution may be
   lower than requested for very large pages.
 - Batch Resize does not reorder images; outputs follow upload order.
-- Video to GIF is limited to 20 seconds and 240 frames, strips audio, and depends on the browser
-  being able to decode the source video. Large or high-FPS GIFs can be many megabytes.
+- Video Converter is limited to 20-second clips. GIF output is capped at 240 frames and has no audio.
+  MP4 export preserves audio, uses `MediaRecorder`, and needs Chrome or Edge. Recording is real time,
+  so the tab must stay visible; unusual codecs may not decode in the browser.
 - Pixiv Finder needs network access. Pixiv's public endpoint cannot see private, deleted,
   region-locked, or login-only works. IQDB can queue for up to roughly 75 seconds. SauceNAO is only
   available with a server-side API key; without one, IQDB remains available.

@@ -15,7 +15,7 @@ const links = [
   { href: "/tools/pdf-merge", label: "PDF Merge" },
   { href: "/tools/batch-resize", label: "Batch Resize" },
   { href: "/tools/text-cleanup", label: "Text Cleanup" },
-  { href: "/tools/video-to-gif", label: "Video to GIF" },
+  { href: "/tools/video-to-gif", label: "Video Converter" },
   { href: "/tools/pixiv-finder", label: "Pixiv Finder" },
 ];
 

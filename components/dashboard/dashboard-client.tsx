@@ -47,7 +47,7 @@ const SEARCH_ALIASES: Record<string, string> = {
   "pdf-merge": "PDF 合并 页面 重排 排序 旋转 删除",
   "batch-resize": "批量 图片 调整 尺寸 裁剪 缩放 ZIP",
   "text-cleanup": "文本 清理 空格 换行 引号 HTML 字数",
-  "video-to-gif": "视频 GIF 动图 剪辑 帧率 循环",
+  "video-to-gif": "视频 GIF MP4 WebM 动图 剪辑 帧率 循环 转换",
   "pixiv-finder": "Pixiv 插画 作品 ID 以图搜图 反向 搜索 图片",
 };
 

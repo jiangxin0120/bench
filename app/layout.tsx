@@ -13,12 +13,14 @@ export const metadata: Metadata = {
     template: "%s · Bench",
   },
   description:
-    "A growing collection of fast, local-first tools for images, Word documents, PDFs, video, GIFs, and art lookup. Eight tools run entirely in your browser; Pixiv Finder goes online only when you search.",
+    "A growing collection of fast, local-first tools for images, Word documents, PDFs, video, GIF/MP4 conversion, and art lookup. Eight tools run entirely in your browser; Pixiv Finder goes online only when you search.",
   applicationName: "Bench",
   keywords: [
     "image to PDF",
     "PDF converter",
     "video to GIF",
+    "WebM to MP4",
+    "MP4 converter",
     "Pixiv lookup",
     "reverse image search",
     "browser tools",
@@ -29,7 +31,7 @@ export const metadata: Metadata = {
   openGraph: {
     title: "Bench — small tools for everyday files",
     description:
-      "Fast, focused tools for images, Word documents, PDFs, short video clips, and art lookup. Local by default, network only when you ask.",
+      "Fast, focused tools for images, Word documents, PDFs, short video clips, GIF/MP4 conversion, and art lookup. Local by default, network only when you ask.",
     type: "website",
   },
 };

@@ -112,15 +112,15 @@ export const liveTools: Tool[] = [
   },
   {
     slug: "video-to-gif",
-    name: "Video to GIF",
-    category: "Video + GIF",
+    name: "Video Converter",
+    category: "Video + Conversion",
     description:
-      "Turn a short video clip into a clean, looping GIF. Trim, resize, and export without an upload.",
+      "Turn a WebM, MP4, or MOV clip into a clean GIF or MP4. Trim, resize, and export without an upload.",
     href: "/tools/video-to-gif",
     status: "live",
     icon: "video",
-    tags: ["Trim + loop", "Up to 20s", "Private"],
-    note: "Silent, looping clips",
+    tags: ["GIF + MP4", "WebM ready", "Up to 20s"],
+    note: "One clip, two outputs",
   },
   {
     slug: "pixiv-finder",

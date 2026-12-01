@@ -1,41 +1,41 @@
 import type { Metadata } from "next";
 import { Check, Film, Clock, Repeat2, ShieldCheck, Sparkles } from "lucide-react";
-import { VideoToGifTool } from "@/components/video-to-gif/video-to-gif-tool";
+import { VideoConverterTool } from "@/components/video-to-gif/video-to-gif-tool";
 import { ToolFaq } from "@/components/tools/tool-faq";
 import { ToolHero } from "@/components/tools/tool-hero";
 
 export const metadata: Metadata = {
-  title: "Video to GIF",
+  title: "Video Converter",
   description:
-    "Turn a short video clip into a looping GIF in your browser. Trim, resize, set the frame rate, and download — no uploads.",
+    "Convert WebM, MP4, or MOV clips into a looping GIF or an MP4 video in your browser. Trim, resize, and download — no uploads.",
 };
 
-export default function VideoToGifPage() {
+export default function VideoConverterPage() {
   return (
     <>
       <ToolHero
         toolNumber="Tool 08"
-        category="Video + GIF"
-        title="Video to GIF"
-        description="Turn a short clip into a clean, looping GIF. Trim the moment, pick a size and frame rate, and export it without uploading a thing."
+        category="Video + Conversion"
+        title="Video Converter"
+        description="Turn a WebM, MP4, or MOV clip into a clean GIF or MP4. Trim the moment, choose the output, and export it without uploading a thing."
         badges={[
           { icon: <ShieldCheck className="size-3.5 text-forest" />, label: "Local-first" },
-          { icon: <Repeat2 className="size-3.5 text-accent" />, label: "Trim + loop" },
+          { icon: <Repeat2 className="size-3.5 text-accent" />, label: "GIF + MP4" },
           { icon: <Check className="size-3.5 text-forest" />, label: "Free, always" },
         ]}
         facts={[
           { icon: <Clock className="size-3.5" />, label: "Clip limit", value: "Up to 20s" },
           { icon: <Film className="size-3.5" />, label: "Input", value: "MP4 · WebM · MOV" },
-          { icon: <Sparkles className="size-3.5" />, label: "Output", value: "Looping GIF" },
+          { icon: <Sparkles className="size-3.5" />, label: "Output", value: "GIF · MP4" },
           { icon: <ShieldCheck className="size-3.5" />, label: "Uploads", value: "None" },
         ]}
         icon={<Film className="size-3.5" />}
-        factTitle="One short loop"
-        factCaption="No audio, no upload"
+        factTitle="One clip, two outputs"
+        factCaption="WebM in, GIF or MP4 out"
       />
 
       <section className="shell py-8 sm:py-10 lg:py-12">
-        <VideoToGifTool />
+        <VideoConverterTool />
       </section>
 
       <ToolFaq
@@ -43,30 +43,34 @@ export default function VideoToGifPage() {
           <>
             Small clips,
             <br />
-            clean loops.
+            clean exports.
           </>
         }
-        intro="A GIF is a sequence of still frames. Here is how this tool builds one inside your browser."
+        intro="This tool converts video in your browser. Here is what it can do and where the edges are."
         items={[
           {
             title: "Does my video get uploaded?",
-            body: "No. The video is decoded by your browser, frame by frame, and the GIF is assembled in memory. Nothing is sent to a server, and the file is discarded when you remove it or close the tab.",
+            body: "No. The video is decoded by your browser, and the GIF or MP4 is assembled in memory. Nothing is sent to a server, and the file is discarded when you remove it or close the tab.",
           },
           {
-            title: "Why is my GIF so large?",
-            body: "GIF has no inter-frame compression like video. Every frame is a full image, and long clips or high frame rates multiply the size quickly. Shorten the clip, lower the frame rate, or reduce the width to keep files shareable.",
+            title: "Can I convert WebM to MP4?",
+            body: "Yes, in Chrome and Edge. The browser plays the WebM clip and records it to an MP4 with H.264 video and AAC audio. The clip is recorded in real time, so a 20-second clip takes about 20 seconds. Firefox and Safari may not support MP4 recording.",
           },
           {
-            title: "Which frame rate should I use?",
-            body: "8 FPS has a deliberate, choppy feel and makes small files. 12 FPS is a good default for short reactions and UI clips. 15 FPS looks smoother, but you can fit fewer frames under the 240-frame limit.",
+            title: "Can I convert the same clip to GIF?",
+            body: "Yes. Choose GIF, then pick a width, frame rate, and palette size. GIF has no audio and no inter-frame compression, so keep clips short and the frame count under 240.",
           },
           {
             title: "What happens to the audio?",
-            body: "GIF has no audio track, so it is removed. This tool is for silent loops: reaction clips, short demos, loading states, and moments that read without sound.",
+            body: "GIF has no audio track, so it is removed. MP4 keeps the audio when the source has it. The converter can stay silent while recording and still capture the original audio track.",
+          },
+          {
+            title: "Why is my GIF so large?",
+            body: "Every GIF frame is a full image. Long clips, high frame rates, and wider outputs multiply the size quickly. Shorten the clip, lower the FPS, or reduce the width to keep files shareable.",
           },
           {
             title: "What are the limits?",
-            body: "One video up to 200 MB, a clip of 20 seconds, and a maximum of 240 frames. Browsers decode different codecs, so H.264 MP4 and WebM are the safest inputs. Unusual or damaged files show a clear error instead of a broken GIF.",
+            body: "One video up to 200 MB and a clip of 20 seconds. GIF outputs are limited to 240 frames. Browsers decode different codecs, so H.264 MP4 and WebM are the safest inputs. Unusual or damaged files show a clear error instead of a broken export.",
           },
         ]}
       />

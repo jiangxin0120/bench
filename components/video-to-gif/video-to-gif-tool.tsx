@@ -34,13 +34,18 @@ type VideoInfo = {
   height: number;
 };
 
-type GifResult = {
+type OutputFormat = "gif" | "mp4";
+
+type MediaResult = {
+  kind: OutputFormat;
   name: string;
   size: number;
   url: string;
   width: number;
   height: number;
-  frames: number;
+  frames?: number;
+  duration?: number;
+  poster?: string;
 };
 
 const MAX_FILE_SIZE = 200 * 1024 * 1024;
@@ -50,12 +55,8 @@ const WIDTHS = [240, 360, 480] as const;
 const FPS_OPTIONS = [8, 12, 15] as const;
 const COLOR_OPTIONS = [128, 192, 256] as const;
 const ACCEPT = "video/mp4,video/webm,video/quicktime,video/x-m4v,.mp4,.webm,.mov,.m4v";
-
-const PLAYER_FACTS = [
-  { label: "Trim", value: "Seconds" },
-  { label: "Format", value: "GIF" },
-  { label: "Local", value: "Always" },
-];
+const MP4_AUDIO_MIME = "video/mp4;codecs=avc1.42E01E,mp4a.40.2";
+const MP4_VIDEO_MIME = "video/mp4;codecs=avc1.42E01E";
 
 function clamp(value: number, min: number, max: number) {
   return Math.min(max, Math.max(min, value));
@@ -88,6 +89,25 @@ function describeVideoError(cause: unknown) {
     return "This video's metadata could not be read. Try another file.";
   }
   return "This video could not be read. Try another MP4, WebM, or MOV file.";
+}
+
+function describeMp4Error(cause: unknown) {
+  const message = cause instanceof Error ? cause.message : "";
+  if (/MediaRecorder|record|capture|supported/i.test(message)) {
+    return "MP4 export is not supported in this browser. Try Chrome or Edge, or export a GIF instead.";
+  }
+  if (/play|gesture|allowed|permission/i.test(message)) {
+    return "The browser blocked playback. Press Convert to MP4 again and keep this tab visible.";
+  }
+  return "MP4 export failed. Try a shorter clip or another WebM, MP4, or MOV file.";
+}
+
+function getMp4MimeType(stream: MediaStream) {
+  const hasAudio = stream.getAudioTracks().length > 0;
+  const candidates = hasAudio
+    ? [MP4_AUDIO_MIME, "video/mp4"]
+    : [MP4_VIDEO_MIME, "video/mp4"];
+  return candidates.find((type) => MediaRecorder.isTypeSupported(type)) ?? null;
 }
 
 function waitForEvent(
@@ -149,11 +169,12 @@ async function readVideo(file: File): Promise<Omit<VideoInfo, "file" | "name" | 
   }
 }
 
-export function VideoToGifTool() {
+export function VideoConverterTool() {
   const [video, setVideo] = useState<VideoInfo | null>(null);
   const [isReading, setIsReading] = useState(false);
   const [isEncoding, setIsEncoding] = useState(false);
   const [filename, setFilename] = useState("bench-clip");
+  const [format, setFormat] = useState<OutputFormat>("gif");
   const [start, setStart] = useState(0);
   const [end, setEnd] = useState(4);
   const [width, setWidth] = useState<(typeof WIDTHS)[number]>(360);
@@ -163,7 +184,7 @@ export function VideoToGifTool() {
   const [progress, setProgress] = useState(0);
   const [progressLabel, setProgressLabel] = useState("");
   const [error, setError] = useState<string | null>(null);
-  const [generated, setGenerated] = useState<GifResult | null>(null);
+  const [generated, setGenerated] = useState<MediaResult | null>(null);
   const replaceInputRef = useRef<HTMLInputElement>(null);
   const previewRef = useRef<HTMLVideoElement>(null);
   const videoUrlRef = useRef<string | null>(null);
@@ -171,6 +192,7 @@ export function VideoToGifTool() {
   const mountedRef = useRef(true);
 
   const busy = isReading || isEncoding;
+  const isMp4 = format === "mp4";
 
   useEffect(() => {
     mountedRef.current = true;
@@ -185,12 +207,19 @@ export function VideoToGifTool() {
   const estimatedFrames = Math.max(0, Math.ceil(clipLength * fps - 0.0001));
   const overFrameLimit = estimatedFrames > MAX_FRAMES;
   const outputHeight = video ? Math.max(2, Math.round((video.height / video.width) * width)) : 0;
+  const sourceFormat = /\.webm$/i.test(video?.name ?? "") ? "WebM" : "Video";
+  const formatLabel = `${sourceFormat} → ${format.toUpperCase()}`;
   const canEncode =
     Boolean(video) &&
     !busy &&
     clipLength > 0 &&
     clipLength <= MAX_CLIP_DURATION &&
-    !overFrameLimit;
+    (isMp4 || !overFrameLimit);
+  const playerFacts = [
+    { label: "Trim", value: "Seconds" },
+    { label: "Format", value: format.toUpperCase() },
+    { label: "Local", value: "Always" },
+  ];
 
   function clearGenerated() {
     if (resultUrlRef.current) {
@@ -280,6 +309,187 @@ export function VideoToGifTool() {
   function updateEnd(value: number) {
     if (!video) return;
     setEnd(clamp(roundTenth(value), Math.min(video.duration, start + 0.1), video.duration));
+  }
+
+  async function encodeMp4() {
+    if (!video || !canEncode || isEncoding) return;
+
+    setError(null);
+    setIsEncoding(true);
+    setProgress(0);
+    setProgressLabel("Preparing MP4…");
+    clearGenerated();
+
+    if (typeof MediaRecorder === "undefined") {
+      setError(
+        "MP4 export is not supported in this browser. Try Chrome or Edge, or export a GIF instead.",
+      );
+      setIsEncoding(false);
+      return;
+    }
+
+    const source = document.createElement("video");
+    source.preload = "auto";
+    source.muted = true;
+    source.volume = 0;
+    source.playsInline = true;
+    source.src = video.url;
+    source.style.cssText =
+      "position:fixed;left:-9999px;top:0;width:2px;height:2px;opacity:0;pointer-events:none";
+    document.body.appendChild(source);
+
+    let stream: MediaStream | null = null;
+    let recorder: MediaRecorder | null = null;
+    let interval = 0;
+
+    try {
+      const metadata = waitForEvent(source, "loadedmetadata");
+      source.load();
+      await metadata;
+      if (!source.videoWidth || !source.videoHeight) {
+        throw new Error("Video decode failed.");
+      }
+      if (source.readyState < 2) {
+        await waitForEvent(source, "loadeddata");
+      }
+
+      const firstFrame = Math.max(0.001, start);
+      if (Math.abs(source.currentTime - firstFrame) > 0.001) {
+        const seeked = waitForEvent(source, "seeked");
+        source.currentTime = firstFrame;
+        await seeked;
+      }
+      await new Promise<void>((resolve) => requestAnimationFrame(() => resolve()));
+
+      let poster: string | undefined;
+      try {
+        const posterCanvas = document.createElement("canvas");
+        posterCanvas.width = source.videoWidth;
+        posterCanvas.height = source.videoHeight;
+        const posterContext = posterCanvas.getContext("2d");
+        if (posterContext) {
+          posterContext.drawImage(source, 0, 0);
+          poster = posterCanvas.toDataURL("image/jpeg", 0.8);
+        }
+      } catch {
+        // A poster is a nice fallback; recording can continue without it.
+      }
+
+      const capture = (
+        source as HTMLVideoElement & { captureStream?: () => MediaStream }
+      ).captureStream;
+      if (typeof capture !== "function") {
+        throw new Error("This browser cannot capture video for MP4 export.");
+      }
+
+      stream = capture.call(source);
+      const mimeType = getMp4MimeType(stream);
+      if (!mimeType) {
+        throw new Error("This browser cannot record MP4.");
+      }
+
+      const chunks: BlobPart[] = [];
+      recorder = new MediaRecorder(stream, {
+        mimeType,
+        videoBitsPerSecond: 6_000_000,
+        audioBitsPerSecond: 128_000,
+      });
+      recorder.ondataavailable = (event) => {
+        if (event.data.size) chunks.push(event.data);
+      };
+
+      const recordingDone = new Promise<void>((resolve, reject) => {
+        if (!recorder) {
+          reject(new Error("The MP4 recorder could not start."));
+          return;
+        }
+        recorder.onstop = () => resolve();
+        recorder.onerror = () => reject(new Error("The MP4 recorder failed."));
+      });
+
+      recorder.start(250);
+      await source.play();
+
+      await new Promise<void>((resolve) => {
+        const startedAt = performance.now();
+        interval = window.setInterval(() => {
+          if (!mountedRef.current) {
+            window.clearInterval(interval);
+            if (recorder && recorder.state !== "inactive") recorder.stop();
+            resolve();
+            return;
+          }
+
+          const percentage = Math.min(
+            99,
+            Math.max(0, Math.round(((source.currentTime - start) / Math.max(0.1, clipLength)) * 100)),
+          );
+          setProgress(percentage);
+
+          if (source.ended || source.currentTime >= end - 0.03) {
+            window.clearInterval(interval);
+            if (recorder && recorder.state !== "inactive") recorder.stop();
+            resolve();
+            return;
+          }
+
+          if (performance.now() - startedAt > clipLength * 1000 + 12_000) {
+            window.clearInterval(interval);
+            if (recorder && recorder.state !== "inactive") recorder.stop();
+            resolve();
+          }
+        }, 50);
+      });
+
+      setProgressLabel("Finishing MP4…");
+      await recordingDone;
+      const blob = new Blob(chunks, { type: "video/mp4" });
+      if (!blob.size) {
+        throw new Error("The MP4 recorder returned no data.");
+      }
+
+      const url = URL.createObjectURL(blob);
+      const name = sanitizeFilename(filename, "mp4", "bench-clip");
+      if (!mountedRef.current) {
+        URL.revokeObjectURL(url);
+        return;
+      }
+
+      const previous = resultUrlRef.current;
+      resultUrlRef.current = url;
+      if (previous) window.setTimeout(() => URL.revokeObjectURL(previous), 500);
+
+      setGenerated({
+        kind: "mp4",
+        name,
+        size: blob.size,
+        url,
+        width: video.width,
+        height: video.height,
+        duration: clipLength,
+        poster,
+      });
+      setProgress(100);
+      setProgressLabel("MP4 ready.");
+      triggerDownload(url, name);
+    } catch (cause) {
+      if (mountedRef.current) setError(describeMp4Error(cause));
+    } finally {
+      window.clearInterval(interval);
+      if (recorder && recorder.state !== "inactive") {
+        try {
+          recorder.stop();
+        } catch {
+          // The recorder may already be stopping.
+        }
+      }
+      if (stream) stream.getTracks().forEach((track) => track.stop());
+      source.pause();
+      source.removeAttribute("src");
+      source.load();
+      source.remove();
+      if (mountedRef.current) setIsEncoding(false);
+    }
   }
 
   async function encodeGif() {
@@ -376,6 +586,7 @@ export function VideoToGifTool() {
       if (previous) window.setTimeout(() => URL.revokeObjectURL(previous), 500);
 
       setGenerated({
+        kind: "gif",
         name,
         size: blob.size,
         url,
@@ -476,7 +687,7 @@ export function VideoToGifTool() {
             prompt={
               <>
                 or choose an <span className="font-medium text-accent">MP4, WebM, or MOV</span> file
-                from your device. Up to 20 seconds per GIF.
+                from your device. Up to 20 seconds per conversion.
               </>
             }
             note="One video at a time · up to 200 MB · nothing leaves your browser"
@@ -514,7 +725,7 @@ export function VideoToGifTool() {
                 <h2 className="mt-1.5 text-[15px] font-medium tracking-[-0.02em]">Clip window</h2>
               </div>
               <span className="rounded-full border border-line bg-paper/60 px-2.5 py-1 font-mono text-[8px] uppercase tracking-[0.08em] text-muted">
-                {clipLength.toFixed(1)}s · {estimatedFrames} frames
+                {`${clipLength.toFixed(1)}s · ${estimatedFrames} frames`}
               </span>
             </div>
 
@@ -589,7 +800,9 @@ export function VideoToGifTool() {
 
             <p className="mt-3 flex items-start gap-2 text-[10.5px] leading-relaxed text-muted">
               <Scissors className="mt-0.5 size-3.5 shrink-0 text-accent" />
-              GIFs have no audio. Keep clips short — long or high-FPS GIFs grow quickly.
+              {isMp4
+                ? "MP4 keeps the original resolution and audio. The clip plays in real time while it records."
+                : "GIFs have no audio. Keep clips short — long or high-FPS GIFs grow quickly."}
             </p>
           </div>
         ) : null}
@@ -603,7 +816,7 @@ export function VideoToGifTool() {
             <div className="flex items-center justify-between gap-3 text-[11.5px]">
               <span className="flex items-center gap-2 font-medium text-ink">
                 <Loader2 className="size-3.5 animate-spin text-accent" />
-                {progressLabel || "Building your GIF…"}
+                {progressLabel || (isMp4 ? "Recording your MP4…" : "Building your GIF…")}
               </span>
               <span className="font-mono text-[9px] text-muted">{progress}%</span>
             </div>
@@ -622,20 +835,33 @@ export function VideoToGifTool() {
               <div>
                 <p className="eyebrow text-muted">Preview</p>
                 <h2 className="mt-1.5 text-[15px] font-medium tracking-[-0.02em]">
-                  Your animated GIF
+                  {generated.kind === "gif" ? "Your animated GIF" : "Your MP4 clip"}
                 </h2>
               </div>
               <span className="rounded-full border border-[#cdd8ef] bg-[#edf2fb] px-2.5 py-1 font-mono text-[8px] uppercase tracking-[0.08em] text-forest">
-                {generated.frames} frames · {generated.width}×{generated.height}
+                {generated.kind === "gif"
+                  ? `${generated.frames} frames · ${generated.width}×${generated.height}`
+                  : `${generated.duration?.toFixed(1)}s · ${generated.width}×${generated.height}`}
               </span>
             </div>
             <div className="mt-4 grid place-items-center rounded-xl border border-line bg-paper/50 p-3">
-              {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img
-                src={generated.url}
-                alt="Generated animated GIF preview"
-                className="max-h-[420px] w-auto max-w-full rounded-lg"
-              />
+              {generated.kind === "gif" ? (
+                // eslint-disable-next-line @next/next/no-img-element
+                <img
+                  src={generated.url}
+                  alt="Generated animated GIF preview"
+                  className="max-h-[420px] w-auto max-w-full rounded-lg"
+                />
+              ) : (
+                <video
+                  src={generated.url}
+                  poster={generated.poster}
+                  controls
+                  playsInline
+                  preload="metadata"
+                  className="max-h-[420px] w-full rounded-lg bg-ink"
+                />
+              )}
             </div>
             <p className="mt-3 flex items-center gap-2 text-[10.5px] text-muted">
               <Check className="size-3.5 text-forest" />
@@ -648,8 +874,8 @@ export function VideoToGifTool() {
           <div className="grid gap-3 sm:grid-cols-3">
             {[
               { number: "01", title: "Add a clip", body: "MP4, WebM, or MOV. It stays here." },
-              { number: "02", title: "Trim and tune", body: "Pick a window, frame rate, and size." },
-              { number: "03", title: "Export a GIF", body: "One loopable file, downloaded locally." },
+              { number: "02", title: "Trim and tune", body: "Pick a window and an output format." },
+              { number: "03", title: "Export GIF or MP4", body: "One file, downloaded locally." },
             ].map((step) => (
               <div key={step.number} className="rounded-xl border border-line bg-surface/50 p-4">
                 <span className="font-mono text-[9px] uppercase tracking-[0.15em] text-accent">
@@ -666,8 +892,9 @@ export function VideoToGifTool() {
           <Info className="mt-0.5 size-3.5 shrink-0 text-accent" />
           <p>
             Frames are read and encoded by your browser. Nothing is uploaded, and the video is
-            discarded when you remove it or close the tab. Very long clips, huge frame counts, and
-            unusual codecs can exceed what a browser can decode.
+            discarded when you remove it or close the tab. GIFs are built frame by frame; MP4 is
+            recorded in real time with your browser’s media recorder. Very long clips, huge frame
+            counts, and unusual codecs can exceed what a browser can decode.
           </p>
         </div>
       </div>
@@ -677,7 +904,9 @@ export function VideoToGifTool() {
           <div className="flex items-center justify-between border-b border-line bg-paper/55 px-5 py-4">
             <div>
               <p className="eyebrow text-muted">Output</p>
-              <h2 className="mt-1.5 text-[16px] font-medium tracking-[-0.025em]">GIF setup</h2>
+              <h2 className="mt-1.5 text-[16px] font-medium tracking-[-0.025em]">
+                {isMp4 ? "MP4 setup" : "GIF setup"}
+              </h2>
             </div>
             <span className="grid size-9 place-items-center rounded-xl border border-line bg-surface text-accent">
               <Film className="size-4" />
@@ -685,6 +914,45 @@ export function VideoToGifTool() {
           </div>
 
           <div className="space-y-5 p-5">
+            <div>
+              <div className="flex items-center justify-between gap-2">
+                <p className="text-[11.5px] font-medium text-ink">Output format</p>
+                <span className="font-mono text-[8px] uppercase tracking-[0.1em] text-muted">
+                  GIF or MP4
+                </span>
+              </div>
+              <div className="mt-2 grid grid-cols-2 gap-1.5">
+                {(["gif", "mp4"] as const).map((option) => (
+                  <button
+                    key={option}
+                    type="button"
+                    onClick={() => {
+                      setFormat(option);
+                      clearGenerated();
+                    }}
+                    disabled={busy}
+                    aria-pressed={format === option}
+                    className={cn(
+                      "rounded-lg border px-2 py-2.5 text-left transition-colors",
+                      format === option
+                        ? "border-ink bg-ink text-paper"
+                        : "border-line bg-surface text-ink-soft hover:border-line-strong",
+                    )}
+                  >
+                    <span className="block text-[11.5px] font-semibold uppercase">{option}</span>
+                    <span
+                      className={cn(
+                        "mt-0.5 block text-[8px] leading-tight",
+                        format === option ? "text-paper/60" : "text-muted",
+                      )}
+                    >
+                      {option === "gif" ? "Looping image" : "Video + audio"}
+                    </span>
+                  </button>
+                ))}
+              </div>
+            </div>
+
             <div>
               <label htmlFor="gif-filename" className="text-[11.5px] font-medium text-ink">
                 File name
@@ -704,11 +972,26 @@ export function VideoToGifTool() {
                   className="h-10 w-full rounded-xl border border-line bg-paper/50 px-3 pr-14 text-[12px] text-ink outline-none transition-colors placeholder:text-muted focus:border-line-strong focus:bg-surface disabled:opacity-60"
                 />
                 <span className="pointer-events-none absolute right-3 top-1/2 -translate-y-1/2 font-mono text-[9px] uppercase tracking-[0.08em] text-muted">
-                  .gif
+                  {isMp4 ? ".mp4" : ".gif"}
                 </span>
               </div>
             </div>
 
+            {isMp4 ? (
+              <div className="rounded-xl border border-line bg-paper/60 p-3.5">
+                <div className="flex items-center justify-between gap-3">
+                  <span className="text-[12px] font-medium">Original resolution</span>
+                  <span className="rounded-full bg-surface px-2 py-1 font-mono text-[8px] uppercase tracking-[0.1em] text-muted ring-1 ring-line">
+                    {video ? `${video.width}×${video.height}` : "Source"}
+                  </span>
+                </div>
+                <p className="mt-2 text-[10.5px] leading-relaxed text-muted">
+                  Audio is kept when the source has it. MP4 records in real time, so keep this tab
+                  visible while it works.
+                </p>
+              </div>
+            ) : (
+              <>
             <div>
               <div className="flex items-center justify-between gap-2">
                 <p className="text-[11.5px] font-medium text-ink">Width</p>
@@ -834,53 +1117,65 @@ export function VideoToGifTool() {
                 />
               </span>
             </label>
+              </>
+            )}
 
             <div className="rounded-xl border border-line bg-paper/60 p-3.5">
               <div className="flex items-center justify-between gap-3">
                 <span className="text-[12px] font-medium">
-                  {!video ? "No clip yet" : overFrameLimit ? "Clip too long" : "Ready to encode"}
+                  {!video
+                    ? "No clip yet"
+                    : isMp4
+                      ? "Ready to convert"
+                      : overFrameLimit
+                        ? "Clip too long"
+                        : "Ready to encode"}
                 </span>
                 <span className="rounded-full bg-surface px-2 py-1 font-mono text-[8px] uppercase tracking-[0.1em] text-muted ring-1 ring-line">
-                  MP4 → GIF
+                  {video ? formatLabel : "GIF or MP4"}
                 </span>
               </div>
               <div className="mt-2.5 flex items-baseline justify-between gap-3">
                 <p className="text-[10.5px] leading-relaxed text-muted">
                   {!video
                     ? "Add a video to choose a clip."
-                    : overFrameLimit
-                      ? `Shorten the clip to ${Math.floor((MAX_FRAMES / fps) * 10) / 10}s or lower the FPS.`
-                      : `${clipLength.toFixed(1)}s at ${fps} FPS · ${width}×${outputHeight}px.`}
+                    : isMp4
+                      ? `${clipLength.toFixed(1)}s at ${video.width}×${video.height}. Audio is kept when present.`
+                      : overFrameLimit
+                        ? `Shorten the clip to ${Math.floor((MAX_FRAMES / fps) * 10) / 10}s or lower the FPS.`
+                        : `${clipLength.toFixed(1)}s at ${fps} FPS · ${width}×${outputHeight}px.`}
                 </p>
                 <span
                   className={cn(
                     "shrink-0 font-mono text-[16px] tracking-[-0.04em]",
-                    overFrameLimit ? "text-accent" : "text-ink",
+                    overFrameLimit && !isMp4 ? "text-accent" : "text-ink",
                   )}
                 >
-                  {String(estimatedFrames).padStart(2, "0")}
+                  {isMp4
+                    ? `${clipLength.toFixed(1)}s`
+                    : String(estimatedFrames).padStart(2, "0")}
                 </span>
               </div>
             </div>
 
             <button
               type="button"
-              onClick={() => void encodeGif()}
+              onClick={() => void (isMp4 ? encodeMp4() : encodeGif())}
               disabled={!canEncode}
               className="flex h-11 w-full items-center justify-center gap-2 rounded-xl bg-accent px-4 text-[12.5px] font-semibold text-white transition-colors hover:bg-accent-dark disabled:cursor-not-allowed disabled:bg-line disabled:text-muted"
             >
               {isEncoding ? (
                 <>
                   <Loader2 className="size-4 animate-spin" />
-                  Encoding GIF…
+                  {isMp4 ? "Recording MP4…" : "Encoding GIF…"}
                 </>
               ) : (
                 <>
                   <Sparkles className="size-4" />
-                  Create GIF
-                  {estimatedFrames > 0 ? (
+                  {isMp4 ? "Convert to MP4" : "Create GIF"}
+                  {clipLength > 0 ? (
                     <span className="ml-0.5 rounded-full bg-white/20 px-1.5 py-0.5 font-mono text-[8.5px]">
-                      {estimatedFrames}
+                      {isMp4 ? `${clipLength.toFixed(1)}s` : estimatedFrames}
                     </span>
                   ) : null}
                 </>
@@ -889,7 +1184,7 @@ export function VideoToGifTool() {
 
             {generated ? (
               <DownloadCard
-                title="GIF ready"
+                title={generated.kind === "gif" ? "GIF ready" : "MP4 ready"}
                 name={generated.name}
                 size={generated.size}
                 href={generated.url}
@@ -907,13 +1202,15 @@ export function VideoToGifTool() {
           <div className="border-t border-line bg-paper/30 px-5 py-3.5">
             <p className="flex items-start gap-2 text-[10px] leading-relaxed text-muted">
               <Gauge className="mt-0.5 size-3.5 shrink-0 text-accent" />
-              Up to 20 seconds and 240 frames. Longer clips need a lower FPS or a shorter window.
+              {isMp4
+                ? "Up to 20 seconds. MP4 records in real time, so a 20s clip takes about 20s."
+                : "Up to 20 seconds and 240 frames. Longer clips need a lower FPS or a shorter window."}
             </p>
           </div>
         </div>
 
         <div className="mt-4 grid grid-cols-3 gap-2 rounded-xl border border-line bg-surface/60 p-3">
-          {PLAYER_FACTS.map((fact) => (
+          {playerFacts.map((fact) => (
             <div key={fact.label} className="text-center">
               <p className="font-mono text-[7.5px] uppercase tracking-[0.1em] text-muted">
                 {fact.label}

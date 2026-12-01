@@ -493,6 +493,89 @@ const overrides: Dictionary = {
   "What is SauceNAO?": "什么是 SauceNAO？",
   "Can I search by artist or tag?": "可以按画师或标签搜索吗？",
 
+  // Video converter
+  "Video Converter": "视频转换器",
+  "Video + Conversion": "视频 + 转换",
+  "Video + audio": "视频 + 音频",
+  "Looping image": "循环动图",
+  "MP4 setup": "MP4 设置",
+  "Original resolution": "原始分辨率",
+  "GIF or MP4": "GIF 或 MP4",
+  "One clip, two outputs": "一个片段，两种输出",
+  "WebM in, GIF or MP4 out": "WebM 进，GIF 或 MP4 出",
+  "WebM ready": "支持 WebM",
+  "Turn a WebM, MP4, or MOV clip into a clean GIF or MP4. Trim the moment, choose the output, and export it without uploading a thing.":
+    "把 WebM、MP4 或 MOV 片段转换成干净的 GIF 或 MP4。剪出想要的片段，选择输出格式，无需上传即可导出。",
+  "Turn a WebM, MP4, or MOV clip into a clean GIF or MP4. Trim, resize, and export without an upload.":
+    "把 WebM、MP4 或 MOV 片段转换成干净的 GIF 或 MP4。裁剪、调整尺寸并导出，无需上传。",
+  "This tool converts video in your browser. Here is what it can do and where the edges are.":
+    "这个工具会在你的浏览器里转换视频。下面是它能做什么，以及有哪些边界。",
+  "clean exports.": "干净导出。",
+  "Can I convert WebM to MP4?": "可以把 WebM 转成 MP4 吗？",
+  "Can I convert the same clip to GIF?": "同一个片段也能转成 GIF 吗？",
+  "Yes, in Chrome and Edge. The browser plays the WebM clip and records it to an MP4 with H.264 video and AAC audio. The clip is recorded in real time, so a 20-second clip takes about 20 seconds. Firefox and Safari may not support MP4 recording.":
+    "可以，在 Chrome 和 Edge 中可用。浏览器会播放 WebM 片段，并将其录制为 H.264 视频、AAC 音频的 MP4。录制会实时进行，因此 20 秒的片段大约需要 20 秒。Firefox 和 Safari 可能不支持录制 MP4。",
+  "Yes. Choose GIF, then pick a width, frame rate, and palette size. GIF has no audio and no inter-frame compression, so keep clips short and the frame count under 240.":
+    "可以。选择 GIF，然后设置宽度、帧率和调色板大小。GIF 没有音频，也没有帧间压缩，所以请保持片段简短，帧数不超过 240。",
+  "GIF has no audio track, so it is removed. MP4 keeps the audio when the source has it. The converter can stay silent while recording and still capture the original audio track.":
+    "GIF 没有音轨，因此会被移除。MP4 会在源文件有音频时保留音频。转换器可以在录制时保持静音，同时仍然采集原始音轨。",
+  "Every GIF frame is a full image. Long clips, high frame rates, and wider outputs multiply the size quickly. Shorten the clip, lower the FPS, or reduce the width to keep files shareable.":
+    "GIF 的每一帧都是完整图像。片段越长、帧率越高、宽度越大，文件就会迅速变大。缩短片段、降低帧率或减小宽度，可以让文件更方便分享。",
+  "One video up to 200 MB and a clip of 20 seconds. GIF outputs are limited to 240 frames. Browsers decode different codecs, so H.264 MP4 and WebM are the safest inputs. Unusual or damaged files show a clear error instead of a broken export.":
+    "一个不超过 200 MB 的视频，片段最长 20 秒。GIF 输出最多 240 帧。不同浏览器支持的编解码器不同，H.264 MP4 和 WebM 是最稳妥的输入。异常或损坏的文件会显示明确错误，而不是生成损坏的导出文件。",
+  "Pick a window and an output format.": "选择时间窗口和输出格式。",
+  "Export GIF or MP4": "导出 GIF 或 MP4",
+  "One file, downloaded locally.": "一个文件，直接下载到本地。",
+  "Ready to convert": "准备转换",
+  "Convert to MP4": "转换为 MP4",
+  "Preparing MP4…": "正在准备 MP4…",
+  "Finishing MP4…": "正在完成 MP4…",
+  "Recording your MP4…": "正在录制 MP4…",
+  "MP4 ready.": "MP4 已就绪。",
+  "GIF ready": "GIF 已就绪",
+  "GIF ready.": "GIF 已就绪。",
+  "MP4 ready": "MP4 已就绪",
+  "Your MP4 clip": "你的 MP4 片段",
+  "Your animated GIF": "你的 GIF 动图",
+  "MP4 keeps the original resolution and audio. The clip plays in real time while it records.":
+    "MP4 会保留原始分辨率和音频。录制时片段会实时播放。",
+  "Audio is kept when the source has it. MP4 records in real time, so keep this tab visible while it works.":
+    "源文件有音频时会保留音频。MP4 会实时录制，转换期间请保持此标签页可见。",
+  "Up to 20 seconds. MP4 records in real time, so a 20s clip takes about 20s.":
+    "最长 20 秒。MP4 会实时录制，因此 20 秒的片段大约需要 20 秒。",
+  "Frames are read and encoded by your browser. Nothing is uploaded, and the video is discarded when you remove it or close the tab. GIFs are built frame by frame; MP4 is recorded in real time with your browser’s media recorder. Very long clips, huge frame counts, and unusual codecs can exceed what a browser can decode.":
+    "帧由你的浏览器读取和编码。不会上传任何内容，移除视频或关闭标签页后文件会被丢弃。GIF 逐帧生成；MP4 由浏览器的媒体录制器实时录制。过长的片段、过多帧数或不常见的编解码器可能超出浏览器能力。",
+  "MP4 export is not supported in this browser. Try Chrome or Edge, or export a GIF instead.":
+    "此浏览器不支持导出 MP4。请使用 Chrome 或 Edge，或改为导出 GIF。",
+  "This browser cannot capture video for MP4 export.": "此浏览器无法为 MP4 导出捕获视频。",
+  "This browser cannot record MP4.": "此浏览器无法录制 MP4。",
+  "The MP4 recorder could not start.": "MP4 录制器无法启动。",
+  "The MP4 recorder failed.": "MP4 录制失败。",
+  "The MP4 recorder returned no data.": "MP4 录制器没有返回数据。",
+  "The browser blocked playback. Press Convert to MP4 again and keep this tab visible.":
+    "浏览器阻止了播放。请再次点击“转换为 MP4”，并保持此标签页可见。",
+  "MP4 export failed. Try a shorter clip or another WebM, MP4, or MOV file.":
+    "MP4 导出失败。请尝试更短的片段，或换一个 WebM、MP4 或 MOV 文件。",
+  "A growing collection of sharp, single-purpose tools for the files in your way. Images into PDFs, Word both ways, pages rearranged, video into GIF or MP4, art found by ID or image — local by default, no sign-up.":
+    "一批专注、好用的单功能工具，专治各种文件琐事。图片转 PDF、Word 双向转换、页面重排、视频转 GIF 或 MP4、按 ID 或图片查找画作——默认本地处理，无需注册。",
+  "Turn images and Word documents into PDFs, rearrange pages, resize a whole folder, clean up a paste, turn a clip into a GIF or MP4, or trace an image back to Pixiv. Local by default, network only when you ask.":
+    "把图片和 Word 文档转成 PDF、重排页面、批量调整尺寸、清理粘贴文本、把片段转成 GIF 或 MP4，或把图片追溯到 Pixiv。默认本地处理，仅在你主动操作时联网。",
+
+  "or choose an": "或选择",
+  "file from your device. Up to 20 seconds per conversion.": "文件。每次转换最长 20 秒。",
+  "from your device. Up to 20 seconds per conversion.": "文件。每次转换最长 20 秒。",
+  "No. The video is decoded by your browser, and the GIF or MP4 is assembled in memory. Nothing is sent to a server, and the file is discarded when you remove it or close the tab.":
+    "不会。视频由你的浏览器解码，GIF 或 MP4 在内存中生成。不会向服务器发送任何内容，移除文件或关闭标签页后文件会被丢弃。",
+  "Downloaded as": "下载为",
+  "Audio kept": "保留音频",
+  "Audio removed": "已移除音频",
+  "MP4 has no audio track, so it is removed. GIF keeps the original audio when the source has it.":
+    "MP4 没有音轨，因此会被移除。源文件有音频时，GIF 会保留原始音频。",
+  "GIF has no audio track, so it is removed. MP4 keeps the audio when the source has it.":
+    "GIF 没有音轨，因此会被移除。源文件有音频时，MP4 会保留音频。",
+  "Original resolution and audio are kept. Recording happens in real time.":
+    "保留原始分辨率和音频。录制会实时进行。",
+
   // Not found and metadata-ish
   "This page isn't in the toolbox.": "这个页面不在工具箱里。",
   "404 · Off the bench": "404 · 离开了工具台",
@@ -519,6 +602,13 @@ const units: Dictionary = {
 };
 
 const patterns: Array<[RegExp, (match: RegExpMatchArray) => string]> = [
+  [/^(\d+(?:\.\d+)?)s at (\d+×\d+)\. Audio is kept when present\.$/i, (m) => `${m[1]} 秒 · ${m[2]} · 保留音频`],
+  [/^(\d+(?:\.\d+)?)s at (\d+) FPS · (\d+×\d+)px\.$/i, (m) => `${m[1]} 秒 · ${m[2]} FPS · ${m[3]} 像素`],
+  [/^(\d+) frames · (\d+×\d+)$/i, (m) => `${m[1]} 帧 · ${m[2]}`],
+  [/^(\d+(?:\.\d+)?)s · (\d+×\d+)$/i, (m) => `${m[1]} 秒 · ${m[2]}`],
+  [/^(\d+(?:\.\d+)?)s$/i, (m) => `${m[1]} 秒`],
+  [/^(\d+(?:\.\d+)?)s\s*·$/i, (m) => `${m[1]} 秒 ·`],
+  [/^(\d+(?:\.\d+)?)\s*s\s*·\s*(\d+)\s*frames?$/i, (m) => `${m[1]} 秒 · ${m[2]} 帧`],
   [/^(\d[\d,]*)\s+(images?|photos?)$/i, (m) => `${m[1]} 张图片`],
   [/^(\d[\d,]*)\s+(pages?)$/i, (m) => `${m[1]} 页`],
   [/^(\d[\d,]*)\s+(images?|pages?)\s+ready$/i, (m) => `${m[1]} ${/image/i.test(m[2]) ? "张图片" : "页"}已就绪`],
@@ -619,7 +709,7 @@ const pageTitles: Record<string, { en: string; zh: string }> = {
   "/tools/pdf-merge": { en: "PDF Merge · Bench", zh: "PDF 合并 · Bench" },
   "/tools/batch-resize": { en: "Batch Resize · Bench", zh: "批量调整尺寸 · Bench" },
   "/tools/text-cleanup": { en: "Text Cleanup · Bench", zh: "文本清理 · Bench" },
-  "/tools/video-to-gif": { en: "Video to GIF · Bench", zh: "视频转 GIF · Bench" },
+  "/tools/video-to-gif": { en: "Video Converter · Bench", zh: "视频转换器 · Bench" },
   "/tools/pixiv-finder": { en: "Pixiv Finder · Bench", zh: "Pixiv 查找器 · Bench" },
 };
 
