@@ -17,14 +17,14 @@ export default function VideoConverterPage() {
         toolNumber="Tool 08"
         category="Video + Conversion"
         title="Video Converter"
-        description="Turn a WebM, MP4, or MOV clip into a clean GIF or MP4. Trim the moment, choose the output, and export it without uploading a thing."
+        description="Turn a WebM, MP4, or MOV clip into a clean GIF or MP4. GIF clips stay under 20 seconds; MP4 can use the full video. Trim, choose the output, and export without uploading a thing."
         badges={[
           { icon: <ShieldCheck className="size-3.5 text-forest" />, label: "Local-first" },
           { icon: <Repeat2 className="size-3.5 text-accent" />, label: "GIF + MP4" },
           { icon: <Check className="size-3.5 text-forest" />, label: "Free, always" },
         ]}
         facts={[
-          { icon: <Clock className="size-3.5" />, label: "Clip limit", value: "Up to 20s" },
+          { icon: <Clock className="size-3.5" />, label: "Limits", value: "GIF 20s · MP4 full" },
           { icon: <Film className="size-3.5" />, label: "Input", value: "MP4 · WebM · MOV" },
           { icon: <Sparkles className="size-3.5" />, label: "Output", value: "GIF · MP4" },
           { icon: <ShieldCheck className="size-3.5" />, label: "Uploads", value: "None" },
@@ -54,11 +54,11 @@ export default function VideoConverterPage() {
           },
           {
             title: "Can I convert WebM to MP4?",
-            body: "Yes, in Chrome and Edge. The browser plays the WebM clip and records it to an MP4 with H.264 video and AAC audio. The clip is recorded in real time, so a 20-second clip takes about 20 seconds. Firefox and Safari may not support MP4 recording.",
+            body: "Yes, in Chrome and Edge. The browser plays the WebM and records it to an MP4 with H.264 video and AAC audio. MP4 has no 20-second cap: it records the whole trim window in real time, so a five-minute clip takes about five minutes. Firefox and Safari may not support MP4 recording.",
           },
           {
             title: "Can I convert the same clip to GIF?",
-            body: "Yes. Choose GIF, then pick a width, frame rate, and palette size. GIF has no audio and no inter-frame compression, so keep clips short and the frame count under 240.",
+            body: "Yes. Choose GIF, then pick a width, frame rate, and palette size. GIF clips are capped at 20 seconds and 240 frames, and have no audio or inter-frame compression, so keep them short.",
           },
           {
             title: "What happens to the audio?",
@@ -70,7 +70,7 @@ export default function VideoConverterPage() {
           },
           {
             title: "What are the limits?",
-            body: "One video up to 200 MB and a clip of 20 seconds. GIF outputs are limited to 240 frames. Browsers decode different codecs, so H.264 MP4 and WebM are the safest inputs. Unusual or damaged files show a clear error instead of a broken export.",
+            body: "One video up to 200 MB. GIF output is limited to 20 seconds and 240 frames; MP4 can use the entire video and records in real time. Browsers decode different codecs, so H.264 MP4 and WebM are the safest inputs. Unusual or damaged files show a clear error instead of a broken export.",
           },
         ]}
       />

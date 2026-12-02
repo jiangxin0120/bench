@@ -507,6 +507,22 @@ const overrides: Dictionary = {
   "One clip, two outputs": "一个片段，两种输出",
   "WebM in, GIF or MP4 out": "WebM 进，GIF 或 MP4 出",
   "WebM ready": "支持 WebM",
+  "MP4 full clip": "MP4 完整片段",
+  "Clip too long": "片段过长",
+  "GIF clips are limited to 20s. Shorten the window or switch to MP4.":
+    "GIF 片段最长 20 秒。请缩短范围，或改用 MP4。",
+  "Limits": "限制",
+  "GIF 20s · MP4 full": "GIF 20 秒 · MP4 完整视频",
+  "Turn a WebM, MP4, or MOV clip into a clean GIF or MP4. GIF clips stay under 20 seconds; MP4 can use the full video. Trim, choose the output, and export without uploading a thing.":
+    "把 WebM、MP4 或 MOV 片段转换成干净的 GIF 或 MP4。GIF 片段最长 20 秒；MP4 可以使用完整视频。剪出想要的片段，选择输出格式，无需上传即可导出。",
+  "GIF clips are capped at 20 seconds and 240 frames, and have no audio or inter-frame compression, so keep them short.":
+    "GIF 片段最长 20 秒、最多 240 帧，且没有音频和帧间压缩，因此请保持简短。",
+  "MP4 has no 20-second cap. Recording is real time, so a long clip takes as long as it plays. Keep this tab visible.":
+    "MP4 没有 20 秒限制。录制会实时进行，因此长片段需要相同的播放时长。请保持此标签页可见。",
+  "GIF is capped at 20 seconds and 240 frames. Longer clips need a lower FPS or a shorter window.":
+    "GIF 最长 20 秒、最多 240 帧。更长的片段需要降低帧率或缩短范围。",
+  "from your device. GIF up to 20s; MP4 up to the full clip.":
+    "文件。GIF 最长 20 秒；MP4 可使用完整片段。",
   "Turn a WebM, MP4, or MOV clip into a clean GIF or MP4. Trim the moment, choose the output, and export it without uploading a thing.":
     "把 WebM、MP4 或 MOV 片段转换成干净的 GIF 或 MP4。剪出想要的片段，选择输出格式，无需上传即可导出。",
   "Turn a WebM, MP4, or MOV clip into a clean GIF or MP4. Trim, resize, and export without an upload.":
@@ -518,14 +534,20 @@ const overrides: Dictionary = {
   "Can I convert the same clip to GIF?": "同一个片段也能转成 GIF 吗？",
   "Yes, in Chrome and Edge. The browser plays the WebM clip and records it to an MP4 with H.264 video and AAC audio. The clip is recorded in real time, so a 20-second clip takes about 20 seconds. Firefox and Safari may not support MP4 recording.":
     "可以，在 Chrome 和 Edge 中可用。浏览器会播放 WebM 片段，并将其录制为 H.264 视频、AAC 音频的 MP4。录制会实时进行，因此 20 秒的片段大约需要 20 秒。Firefox 和 Safari 可能不支持录制 MP4。",
+  "Yes, in Chrome and Edge. The browser plays the WebM and records it to an MP4 with H.264 video and AAC audio. MP4 has no 20-second cap: it records the whole trim window in real time, so a five-minute clip takes about five minutes. Firefox and Safari may not support MP4 recording.":
+    "可以，在 Chrome 和 Edge 中可用。浏览器会播放 WebM，并将其录制为 H.264 视频、AAC 音频的 MP4。MP4 没有 20 秒限制：它会实时录制整个裁剪范围，因此五分钟的片段大约需要五分钟。Firefox 和 Safari 可能不支持录制 MP4。",
   "Yes. Choose GIF, then pick a width, frame rate, and palette size. GIF has no audio and no inter-frame compression, so keep clips short and the frame count under 240.":
     "可以。选择 GIF，然后设置宽度、帧率和调色板大小。GIF 没有音频，也没有帧间压缩，所以请保持片段简短，帧数不超过 240。",
+  "Yes. Choose GIF, then pick a width, frame rate, and palette size. GIF clips are capped at 20 seconds and 240 frames, and have no audio or inter-frame compression, so keep them short.":
+    "可以。选择 GIF，然后设置宽度、帧率和调色板大小。GIF 片段最长 20 秒、最多 240 帧，且没有音频和帧间压缩，因此请保持简短。",
+  "One video up to 200 MB and a clip of 20 seconds. GIF outputs are limited to 240 frames. Browsers decode different codecs, so H.264 MP4 and WebM are the safest inputs. Unusual or damaged files show a clear error instead of a broken export.":
+    "一个不超过 200 MB 的视频，片段最长 20 秒。GIF 输出最多 240 帧。不同浏览器支持的编解码器不同，H.264 MP4 和 WebM 是最稳妥的输入。异常或损坏的文件会显示明确错误，而不是生成损坏的导出文件。",
+  "One video up to 200 MB. GIF output is limited to 20 seconds and 240 frames; MP4 can use the entire video and records in real time. Browsers decode different codecs, so H.264 MP4 and WebM are the safest inputs. Unusual or damaged files show a clear error instead of a broken export.":
+    "一个不超过 200 MB 的视频。GIF 输出最长 20 秒、最多 240 帧；MP4 可以使用完整视频并实时录制。不同浏览器支持的编解码器不同，H.264 MP4 和 WebM 是最稳妥的输入。异常或损坏的文件会显示明确错误，而不是生成损坏的导出文件。",
   "GIF has no audio track, so it is removed. MP4 keeps the audio when the source has it. The converter can stay silent while recording and still capture the original audio track.":
     "GIF 没有音轨，因此会被移除。MP4 会在源文件有音频时保留音频。转换器可以在录制时保持静音，同时仍然采集原始音轨。",
   "Every GIF frame is a full image. Long clips, high frame rates, and wider outputs multiply the size quickly. Shorten the clip, lower the FPS, or reduce the width to keep files shareable.":
     "GIF 的每一帧都是完整图像。片段越长、帧率越高、宽度越大，文件就会迅速变大。缩短片段、降低帧率或减小宽度，可以让文件更方便分享。",
-  "One video up to 200 MB and a clip of 20 seconds. GIF outputs are limited to 240 frames. Browsers decode different codecs, so H.264 MP4 and WebM are the safest inputs. Unusual or damaged files show a clear error instead of a broken export.":
-    "一个不超过 200 MB 的视频，片段最长 20 秒。GIF 输出最多 240 帧。不同浏览器支持的编解码器不同，H.264 MP4 和 WebM 是最稳妥的输入。异常或损坏的文件会显示明确错误，而不是生成损坏的导出文件。",
   "Pick a window and an output format.": "选择时间窗口和输出格式。",
   "Export GIF or MP4": "导出 GIF 或 MP4",
   "One file, downloaded locally.": "一个文件，直接下载到本地。",

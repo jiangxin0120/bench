@@ -122,7 +122,7 @@ are still normalized.
 ## Video Converter
 
 - MP4, WebM, MOV, and M4V inputs supported by the browser, up to 200 MB
-- Trim any window up to 20 seconds with draggable start/end handles, or type exact times
+- Trim any window with draggable start/end handles, or type exact times. GIF clips are capped at 20 seconds; MP4 can use the full video.
 - **GIF:** widths of 240, 360, or 480px; 8/12/15 FPS; 128/192/256 colors; optional looping
 - **MP4:** original resolution and audio preserved; browser-recorded in real time
 - One file, generated and downloaded locally
@@ -130,8 +130,9 @@ are still normalized.
 GIF frames are decoded by a hidden `<video>` element, drawn to a canvas, quantized, and assembled with
 [gifenc](https://github.com/mattdesl/gifenc). MP4 export uses the browser's `MediaRecorder` with
 `captureStream()`; Chrome and Edge support H.264/AAC MP4 recording, while Firefox and Safari may not.
-MP4 recording happens in real time, so a 20-second clip takes about 20 seconds. The converter keeps
-the preview silent while recording but still captures the source audio track.
+MP4 recording happens in real time, so a five-minute clip takes about five minutes. There is no
+20-second cap for MP4. The converter keeps the preview silent while recording but still captures the
+source audio track.
 
 ## Pixiv Finder
 
@@ -251,9 +252,9 @@ files or history; the third-party service may log the request.
 - PDF to Images caps oversized canvases to avoid browser crashes; the exported resolution may be
   lower than requested for very large pages.
 - Batch Resize does not reorder images; outputs follow upload order.
-- Video Converter is limited to 20-second clips. GIF output is capped at 240 frames and has no audio.
-  MP4 export preserves audio, uses `MediaRecorder`, and needs Chrome or Edge. Recording is real time,
-  so the tab must stay visible; unusual codecs may not decode in the browser.
+- GIF output is capped at 20 seconds and 240 frames, and has no audio. MP4 can use the full video,
+  preserves audio, uses `MediaRecorder`, and needs Chrome or Edge. Recording is real time, so a long
+  clip takes as long as it plays and the tab must stay visible; unusual codecs may not decode.
 - Pixiv Finder needs network access. Pixiv's public endpoint cannot see private, deleted,
   region-locked, or login-only works. IQDB can queue for up to roughly 75 seconds. SauceNAO is only
   available with a server-side API key; without one, IQDB remains available.

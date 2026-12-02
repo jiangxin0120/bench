@@ -119,7 +119,7 @@ export const liveTools: Tool[] = [
     href: "/tools/video-to-gif",
     status: "live",
     icon: "video",
-    tags: ["GIF + MP4", "WebM ready", "Up to 20s"],
+    tags: ["GIF + MP4", "WebM ready", "MP4 full clip"],
     note: "One clip, two outputs",
   },
   {

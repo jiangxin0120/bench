@@ -49,7 +49,7 @@ type MediaResult = {
 };
 
 const MAX_FILE_SIZE = 200 * 1024 * 1024;
-const MAX_CLIP_DURATION = 20;
+const MAX_GIF_DURATION = 20;
 const MAX_FRAMES = 240;
 const WIDTHS = [240, 360, 480] as const;
 const FPS_OPTIONS = [8, 12, 15] as const;
@@ -215,6 +215,8 @@ export function VideoConverterTool() {
   const clipLength = Math.max(0, roundTenth(end - start));
   const estimatedFrames = Math.max(0, Math.ceil(clipLength * fps - 0.0001));
   const overFrameLimit = estimatedFrames > MAX_FRAMES;
+  const overGifDuration = clipLength > MAX_GIF_DURATION;
+  const gifLimitExceeded = overGifDuration || overFrameLimit;
   const outputHeight = video ? Math.max(2, Math.round((video.height / video.width) * width)) : 0;
   const sourceFormat = /\.webm$/i.test(video?.name ?? "") ? "WebM" : "Video";
   const formatLabel = `${sourceFormat} → ${format.toUpperCase()}`;
@@ -222,8 +224,7 @@ export function VideoConverterTool() {
     Boolean(video) &&
     !busy &&
     clipLength > 0 &&
-    clipLength <= MAX_CLIP_DURATION &&
-    (isMp4 || !overFrameLimit);
+    (isMp4 || !gifLimitExceeded);
   const playerFacts = [
     { label: "Trim", value: "Seconds" },
     { label: "Format", value: format.toUpperCase() },
@@ -696,7 +697,7 @@ export function VideoConverterTool() {
             prompt={
               <>
                 or choose an <span className="font-medium text-accent">MP4, WebM, or MOV</span> file
-                from your device. Up to 20 seconds per conversion.
+                from your device. GIF up to 20s; MP4 up to the full clip.
               </>
             }
             note="One video at a time · up to 200 MB · nothing leaves your browser"
@@ -734,7 +735,7 @@ export function VideoConverterTool() {
                 <h2 className="mt-1.5 text-[15px] font-medium tracking-[-0.02em]">Clip window</h2>
               </div>
               <span className="rounded-full border border-line bg-paper/60 px-2.5 py-1 font-mono text-[8px] uppercase tracking-[0.08em] text-muted">
-                {`${clipLength.toFixed(1)}s · ${estimatedFrames} frames`}
+                {`${clipLength.toFixed(1)}s · ${isMp4 ? "MP4" : `${estimatedFrames} frames`}`}
               </span>
             </div>
 
@@ -1168,7 +1169,7 @@ export function VideoConverterTool() {
                     ? "No clip yet"
                     : isMp4
                       ? "Ready to convert"
-                      : overFrameLimit
+                      : gifLimitExceeded
                         ? "Clip too long"
                         : "Ready to encode"}
                 </span>
@@ -1182,14 +1183,16 @@ export function VideoConverterTool() {
                     ? "Add a video to choose a clip."
                     : isMp4
                       ? `${clipLength.toFixed(1)}s at ${video.width}×${video.height}. Audio is kept when present.`
-                      : overFrameLimit
-                        ? `Shorten the clip to ${Math.floor((MAX_FRAMES / fps) * 10) / 10}s or lower the FPS.`
+                      : gifLimitExceeded
+                        ? overGifDuration
+                          ? `GIF clips are limited to ${MAX_GIF_DURATION}s. Shorten the window or switch to MP4.`
+                          : `Shorten the clip to ${Math.floor((MAX_FRAMES / fps) * 10) / 10}s or lower the FPS.`
                         : `${clipLength.toFixed(1)}s at ${fps} FPS · ${width}×${outputHeight}px.`}
                 </p>
                 <span
                   className={cn(
                     "shrink-0 font-mono text-[16px] tracking-[-0.04em]",
-                    overFrameLimit && !isMp4 ? "text-accent" : "text-ink",
+                    gifLimitExceeded ? "text-accent" : "text-ink",
                   )}
                 >
                   {isMp4
@@ -1244,8 +1247,8 @@ export function VideoConverterTool() {
             <p className="flex items-start gap-2 text-[10px] leading-relaxed text-muted">
               <Gauge className="mt-0.5 size-3.5 shrink-0 text-accent" />
               {isMp4
-                ? "Up to 20 seconds. MP4 records in real time, so a 20s clip takes about 20s."
-                : "Up to 20 seconds and 240 frames. Longer clips need a lower FPS or a shorter window."}
+                ? "MP4 has no 20-second cap. Recording is real time, so a long clip takes as long as it plays. Keep this tab visible."
+                : "GIF is capped at 20 seconds and 240 frames. Longer clips need a lower FPS or a shorter window."}
             </p>
           </div>
         </div>
