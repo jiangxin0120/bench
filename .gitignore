@@ -30,3 +30,6 @@ next-env.d.ts
 
 # local QA artifacts
 /test-artifacts/
+
+# vercel
+/.vercel/

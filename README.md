@@ -3,6 +3,16 @@
 A small, local-first collection of file tools. Built with Next.js, Tailwind CSS, and a healthy
 distrust of upload buttons.
 
+## Live deployment
+
+- **Production:** https://bench-beta-nine.vercel.app
+- **Project:** `bench` on Vercel
+- **Deploy again:** `npx vercel@latest deploy --prod --yes`
+- Optional SauceNAO support uses the `SAUCENAO_API_KEY` environment variable in the Vercel project.
+
+The reverse-search route is configured for a 90-second function duration because IQDB can queue.
+A Vercel plan whose function limit is lower will clamp or time out slow IQDB requests.
+
 ## The workbench
 
 | Tool | What it does |
